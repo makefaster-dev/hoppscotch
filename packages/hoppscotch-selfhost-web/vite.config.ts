@@ -262,6 +262,14 @@ export default defineConfig({
           },
         ],
       },
+      // Do not emit <link rel="preload"> for every font file in the bundle.
+      // All @font-face rules use unicode-range + font-display:swap, so the
+      // browser fetches only the subsets the page actually paints; blanket
+      // preloads force-download every subset (incl. non-Latin ones) ahead of
+      // the app bundle and compete with it for bandwidth on first load.
+      custom: {
+        preload: false,
+      },
     }),
     legacy({
       modernPolyfills: ["es.string.replace-all"],
