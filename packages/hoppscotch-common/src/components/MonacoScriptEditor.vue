@@ -9,11 +9,28 @@
 </template>
 
 <script setup lang="ts">
-import { VueMonacoEditor } from "@guolao/vue-monaco-editor"
+import { VueMonacoEditor, loader } from "@guolao/vue-monaco-editor"
 import { watchDebounced } from "@vueuse/core"
 import * as monaco from "monaco-editor"
+import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker"
+import tsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?worker"
 import { v4 as uuidv4 } from "uuid"
 import { computed, onMounted, onUnmounted, ref } from "vue"
+
+// Monaco is wired up here (module scope of the only component that uses it)
+// instead of in the app entry, so the multi-MB editor bundle is fetched only
+// when a script editor actually renders and stays off the boot critical path.
+self.MonacoEnvironment = {
+  getWorker(_: unknown, label: string) {
+    if (label === "typescript") {
+      return new tsWorker()
+    }
+
+    return new editorWorker()
+  },
+}
+
+loader.config({ monaco })
 
 import { useColorMode } from "~/composables/theming"
 import { MODULE_PREFIX } from "@hoppscotch/js-sandbox/scripting"

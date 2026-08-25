@@ -110,8 +110,14 @@
 </template>
 
 <script setup lang="ts">
+import { defineAsyncComponent } from "vue"
 import AiexperimentsModifyPreRequestModal from "@components/aiexperiments/ModifyPreRequestModal.vue"
 import { useCodemirror } from "@composables/codemirror"
+
+// Async so the heavy editor bundle loads only when this panel renders
+const MonacoScriptEditor = defineAsyncComponent(
+  () => import("~/components/MonacoScriptEditor.vue")
+)
 import { useI18n } from "@composables/i18n"
 import snippets from "@helpers/preRequestScriptSnippets"
 import { useVModel } from "@vueuse/core"
