@@ -107,7 +107,11 @@ export default defineConfig({
     Pages({
       routeStyle: "nuxt",
       dirs: ["../hoppscotch-common/src/pages", "./src/pages"],
-      importMode: "async",
+      // The default route is always needed at boot; importing it statically
+      // removes a serialized route-chunk fetch from the mount critical path.
+      // Every other route stays lazy.
+      importMode: (filepath: string) =>
+        /pages\/index\.vue$/.test(filepath) ? "sync" : "async",
       onRoutesGenerated(routes) {
         generateSitemap({
           routes,
@@ -261,6 +265,14 @@ export default defineConfig({
             variables: ["variable-full"],
           },
         ],
+      },
+      // Do not emit <link rel="preload"> for every font file in the bundle.
+      // All @font-face rules use unicode-range + font-display:swap, so the
+      // browser fetches only the subsets the page actually paints; blanket
+      // preloads force-download every subset (incl. non-Latin ones) ahead of
+      // the app bundle and compete with it for bandwidth on first load.
+      custom: {
+        preload: false,
       },
     }),
     legacy({

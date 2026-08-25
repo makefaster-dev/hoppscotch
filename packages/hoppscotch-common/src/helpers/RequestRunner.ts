@@ -24,7 +24,6 @@ import { Ref } from "vue"
 
 import { map } from "fp-ts/Either"
 
-import { runPreRequestScript, runTestScript } from "@hoppscotch/js-sandbox/web"
 import { useSetting } from "~/composables/settings"
 import { getService } from "~/modules/dioc"
 import {
@@ -33,6 +32,11 @@ import {
 } from "@hoppscotch/js-sandbox/scripting"
 import { createHoppFetchHook } from "~/helpers/hopp-fetch"
 import { KernelInterceptorService } from "~/services/kernel-interceptor.service"
+
+// The scripting sandbox (WASM runtime + script APIs) is multiple MB and only
+// needed once a request with scripts actually runs, so it is loaded on demand
+// to keep it off the boot-critical entry bundle.
+const loadSandbox = () => import("@hoppscotch/js-sandbox/web")
 import {
   environmentsStore,
   getCurrentEnvironment,
@@ -381,21 +385,23 @@ const delegatePreRequestScriptRunner = (
     )
   }
 
-  if (!experimentalScriptingSandbox) {
+  return loadSandbox().then(({ runPreRequestScript }) => {
+    if (!experimentalScriptingSandbox) {
+      return runPreRequestScript(combinedScript, {
+        envs,
+        experimentalScriptingSandbox: false,
+      })
+    }
+
+    const hoppFetchHook = createHoppFetchHook(kernelInterceptorService)
+
     return runPreRequestScript(combinedScript, {
       envs,
-      experimentalScriptingSandbox: false,
+      request,
+      cookies,
+      experimentalScriptingSandbox: true,
+      hoppFetchHook,
     })
-  }
-
-  const hoppFetchHook = createHoppFetchHook(kernelInterceptorService)
-
-  return runPreRequestScript(combinedScript, {
-    envs,
-    request,
-    cookies,
-    experimentalScriptingSandbox: true,
-    hoppFetchHook,
   })
 }
 
@@ -428,23 +434,25 @@ const runPostRequestScript = (
     )
   }
 
-  if (!experimentalScriptingSandbox) {
+  return loadSandbox().then(({ runTestScript }) => {
+    if (!experimentalScriptingSandbox) {
+      return runTestScript(combinedScript, {
+        envs,
+        response,
+        experimentalScriptingSandbox: false,
+      })
+    }
+
+    const hoppFetchHook = createHoppFetchHook(kernelInterceptorService)
+
     return runTestScript(combinedScript, {
       envs,
+      request,
       response,
-      experimentalScriptingSandbox: false,
+      cookies,
+      experimentalScriptingSandbox: true,
+      hoppFetchHook,
     })
-  }
-
-  const hoppFetchHook = createHoppFetchHook(kernelInterceptorService)
-
-  return runTestScript(combinedScript, {
-    envs,
-    request,
-    response,
-    cookies,
-    experimentalScriptingSandbox: true,
-    hoppFetchHook,
   })
 }
 

@@ -218,8 +218,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from "vue"
+import { computed, defineAsyncComponent, reactive, ref, watch } from "vue"
 import { refAutoReset, useVModel } from "@vueuse/core"
+
+// Async so the heavy editor bundle loads only when this panel renders
+const MonacoScriptEditor = defineAsyncComponent(
+  () => import("~/components/MonacoScriptEditor.vue")
+)
 import { clone } from "lodash-es"
 import { useCodemirror } from "@composables/codemirror"
 import { useI18n } from "@composables/i18n"

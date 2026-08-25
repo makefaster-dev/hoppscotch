@@ -6,7 +6,9 @@
 :{$HOPP_ALTERNATE_PORT:80} {
 	# Serve the `selfhost-web` SPA by default
 	root * /site/selfhost-web
-	file_server
+	file_server {
+		precompressed br gzip
+	}
 
 	handle_path /admin* {
 		root * /site/sh-admin-subpath-access
@@ -40,7 +42,9 @@
 	# Catch-all route for unknown paths, serves `selfhost-web` SPA
 	handle {
 		root * /site/selfhost-web
-		file_server
+		file_server {
+			precompressed br gzip
+		}
 		try_files {path} /
 	}
 }

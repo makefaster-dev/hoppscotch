@@ -157,8 +157,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, defineAsyncComponent } from "vue"
 import { GQLError } from "~/helpers/backend/GQLClient"
+
+// Lazily fetched on first open so importer helpers stay off the boot bundle
+const EnvironmentsImportExport = defineAsyncComponent(
+  () => import("~/components/environments/ImportExport.vue")
+)
 import { TeamEnvironment } from "~/helpers/teams/TeamEnvironment"
 import { useI18n } from "~/composables/i18n"
 import { useColorMode } from "~/composables/theming"
