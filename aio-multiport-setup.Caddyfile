@@ -6,7 +6,9 @@
 :3000 {
 	try_files {path} /
 	root * /site/selfhost-web
-	file_server
+	file_server {
+		precompressed br gzip
+	}
 }
 
 :3100 {
