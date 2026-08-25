@@ -298,8 +298,16 @@
 </template>
 
 <script setup lang="ts">
+import { defineAsyncComponent } from "vue"
 import { useI18n } from "@composables/i18n"
 import { useToast } from "@composables/toast"
+
+// Loaded lazily so the importer/exporter helpers (OpenAPI, Postman, Insomnia,
+// HAR parsers) stay off the boot-critical bundle; the modal is v-if gated and
+// only fetched the first time it is opened.
+const CollectionsImportExport = defineAsyncComponent(
+  () => import("~/components/collections/ImportExport.vue")
+)
 import {
   generateUniqueRefId,
   getDefaultRESTRequest,

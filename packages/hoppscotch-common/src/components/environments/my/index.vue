@@ -105,11 +105,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue"
+import { ref, computed, defineAsyncComponent } from "vue"
 import {
   environments$,
   selectedEnvironmentIndex$,
 } from "~/newstore/environments"
+
+// Lazily fetched on first open so importer helpers stay off the boot bundle
+const EnvironmentsImportExport = defineAsyncComponent(
+  () => import("~/components/environments/ImportExport.vue")
+)
 import { useColorMode } from "~/composables/theming"
 import { useReadonlyStream } from "@composables/stream"
 import { useI18n } from "~/composables/i18n"
