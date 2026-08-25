@@ -1,14 +1,15 @@
-import {
-  quicktype,
-  InputData,
-  jsonInputForTargetLanguage,
-} from "quicktype-core"
 import { InterfaceLanguage } from "./interfaceLanguages"
 
 async function jsonToLanguage(
   targetLanguage: InterfaceLanguage,
   jsonString: string
 ) {
+  // Loaded on demand: the type-generation library is large and only needed
+  // when the user explicitly generates types from a response body.
+  const { quicktype, InputData, jsonInputForTargetLanguage } = await import(
+    "quicktype-core"
+  )
+
   const jsonInput = jsonInputForTargetLanguage(targetLanguage)
 
   await jsonInput.addSource({
