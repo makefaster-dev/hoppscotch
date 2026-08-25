@@ -107,7 +107,11 @@ export default defineConfig({
     Pages({
       routeStyle: "nuxt",
       dirs: ["../hoppscotch-common/src/pages", "./src/pages"],
-      importMode: "async",
+      // The default route is always needed at boot; importing it statically
+      // removes a serialized route-chunk fetch from the mount critical path.
+      // Every other route stays lazy.
+      importMode: (filepath: string) =>
+        /pages\/index\.vue$/.test(filepath) ? "sync" : "async",
       onRoutesGenerated(routes) {
         generateSitemap({
           routes,
